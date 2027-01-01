@@ -2,7 +2,7 @@
 
 English | [中文](#中文说明)
 
-> **Replit deployment note**: This README is the original upstream README and describes a self-contained Windows-based workflow with the legacy `frontend/` desktop UI. On Replit, **the frontend in this folder has been replaced** by [`artifacts/web/`](../artifacts/web/) (a React/Vite app served via a Node.js reverse proxy). For Replit-specific setup, architecture, and run instructions, see the **[root README](../README.md)**. The Python tracking pipeline remains compatible with the original flow, while this workspace adds API reports, review artifacts, and render jobs.
+> The active web UI is in [artifacts/web](../artifacts/web/). Use the [root README](../README.md) for startup and the local proxy. This guide covers the tracking pipeline and backend tools.
 
 ---
 

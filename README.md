@@ -4,7 +4,7 @@
 
 [English](#english) | [中文](#中文)
 
-A responsive React/Vite workspace UI for the **football video tracking** pipeline, running on Replit. The Python tracking pipeline is preserved as-is from the upstream project; this repo replaces the original Windows desktop UI with a path-routed multi-artifact web workspace, reverse-proxied through a Node.js API server.
+The local football tracking workspace runs a React/Vite frontend and a FastAPI backend. Use `pnpm start` to launch both.
 
 > Upstream pipeline: [`github.com/ferryhe/football_tracking`](https://github.com/ferryhe/football_tracking) — see [`python_backend/README.md`](./python_backend/README.md) for the original docs (configs, detector weights, output formats).
 
@@ -19,21 +19,13 @@ Use `uv run ruff format` on edited Python files.
 ### Architecture
 
 ```
-Browser
-  │
-  ▼  HTTPS via $REPLIT_DOMAINS
-[ shared Replit proxy (port 80) ]
-  │
-  ├─ /        → artifacts/web         (React + Vite + shadcn/ui frontend)
-  └─ /api/*   → artifacts/api-server  (Node.js Express reverse proxy)
-                  │
-                  ▼  pathRewrite ^/ → /api/v1/
-                python_backend          (FastAPI tracking service, port 8000)
+Browser → artifacts/web (Vite)
+          └─ /api/* → /api/v1/* → python_backend (FastAPI)
 ```
 
-- The **Node API server** proxies `/api/*` to the Python FastAPI service. It uses `fixRequestBody` so JSON request bodies survive the round-trip through `express.json()`.
-- The **Python backend** lives in `python_backend/` and is **not** part of the pnpm workspace; it's a standalone Python project with its own `pyproject.toml`. The tracking pipeline remains compatible with upstream, while the local FastAPI surface adds workspace endpoints for metrics, review reports, renders, and highlights.
-- All paths are routed by the shared Replit proxy — never call service ports directly.
+- The launcher chooses available ports and prints the browser URL. Vite maps `/api/healthz` to `/api/v1/health`.
+- The optional Express proxy in `artifacts/api-server` uses `PYTHON_API_URL`. The local launcher connects Vite directly to FastAPI.
+- The root `pyproject.toml` and `uv.lock` manage Python dependencies. The backend provides tracking, metrics, review reports, renders and highlights.
 
 ### Repository layout
 
@@ -51,8 +43,7 @@ Browser
 │   └── weights/             Detector model checkpoints (.pt)
 ├── lib/                     Shared TS libs (workspace)
 ├── scripts/                 Workspace utility scripts
-├── pnpm-workspace.yaml
-└── replit.md                Project context for the Replit Agent
+└── pnpm-workspace.yaml
 ```
 
 ### Frontend pages (artifacts/web)
@@ -82,7 +73,7 @@ Review, improvement, and highlight outputs:
 
 ### Official repository commands
 
-Run these commands from the repository root. They select the root virtual environment, set the backend import path, and keep the working directory consistent; callers must not set `PYTHONPATH` manually.
+Run `pnpm install --frozen-lockfile` once, then run these commands from the repository root. They select the root virtual environment, set the backend import path, and keep the working directory consistent; callers must not set `PYTHONPATH` manually.
 
 ```bash
 pnpm start
@@ -91,18 +82,7 @@ pnpm train -- --help
 pnpm validate:full-video -- --run-dir python_backend/outputs/runs/<video>/<run-id> --resume
 ```
 
-Use `pnpm check`, `pnpm status`, and `pnpm stop` for the managed local UI lifecycle. The browser URL printed by `pnpm start` is the only local URL operators need. The low-level Python and workspace commands below are implementation details, not alternate operator entrypoints. See the [operation guide](./python_backend/docs/operation-guide.en.md) for recovery and delivery checks.
-
-### Workflows (managed automatically on Replit)
-
-The Replit base module supplies uv. The backend uses Python 3.14 in the repository root `.venv` and keeps `python_backend` as its working directory.
-
-| Workflow                                       | Command                                                                          |
-| ---------------------------------------------- | -------------------------------------------------------------------------------- |
-| `Python FastAPI Backend`                       | `cd python_backend && UV_PROJECT_ENVIRONMENT=.venv uv run --project .. --locked --python 3.14 python -m uvicorn football_tracking.api.app:app --host 0.0.0.0 --port 8000 --reload` |
-| `artifacts/api-server: API Server`             | `pnpm --filter @workspace/api-server run dev`                                    |
-| `artifacts/web: web`                           | `pnpm --filter @workspace/web run dev`                                           |
-| `artifacts/mockup-sandbox: Component Preview`  | `pnpm --filter @workspace/mockup-sandbox run dev`                                |
+Use `pnpm check`, `pnpm status`, and `pnpm stop` for the managed local UI lifecycle. The browser URL printed by `pnpm start` is the only local URL operators need. See the [operation guide](./python_backend/docs/operation-guide.en.md) for recovery and delivery checks.
 
 ### Verification
 
@@ -116,13 +96,12 @@ This official gate checks the backend suite and OpenAPI contract without a calle
 
 | Name                      | Required | Purpose                                                                       |
 | ------------------------- | -------- | ----------------------------------------------------------------------------- |
-| `SESSION_SECRET`          | yes      | Express session secret                                                        |
 | `PYTHON_API_URL`          | no       | Python backend URL — defaults to `http://localhost:8000`                      |
 | `PROVIDER_OPENAI_API_KEY` | no       | OpenAI key for richer AI recommendations; if unset, local heuristics are used |
 | `PROVIDER_OPENAI_BASE_URL`| no       | Override OpenAI-compatible base URL                                           |
 | `PROVIDER_OPENAI_CHAT_MODEL` | no    | Override chat model name                                                      |
 
-These are stored as Replit Secrets. **Do not** create `.env` files for them.
+Set optional variables in the launching shell. Keep credentials out of Git.
 
 ### Drop-in usage
 
@@ -135,7 +114,6 @@ These are stored as Replit Secrets. **Do not** create `.env` files for them.
 ### What changed vs. upstream
 
 - The original React/Vite UI in `python_backend/frontend/` has been **replaced** by `artifacts/web/`; the archived copy was removed to keep this repo layout minimal.
-- A Node.js Express **reverse proxy** sits in front of FastAPI to fit Replit's path-routed proxy and to simplify local dev URLs.
 - The frontend now has two primary destinations: the sequential Production workspace and grouped Production History, with dark/light mode, EN/中文 i18n, and mobile responsive navigation.
 - Frame-range partial-clip runs (`start_frame` / `max_frames`) were added to the baseline UI; the backend already accepted these fields.
 - The backend now writes review artifacts (`ball_audit.json`, `ai_review_triggers.json`, `camera_motion_audit.json`, `event_candidates.json`, and player artifacts such as `player_tracks.json` when available) and supports child render jobs for follow-cam deliverables and highlight clips.
@@ -187,28 +165,20 @@ python python_backend/scripts/render_hybrid_camera_path.py `
 本地开发使用 Python 3.14，最低支持 3.13。仓库根目录执行 `uv sync --locked`。
 Windows x64 使用 CUDA 13.0，Linux x64 使用 CPU。用 Ruff 检查和格式化改动的 Python 文件。
 
-一个跑在 Replit 上的足球视频追踪 Workspace UI。Python 追踪流水线沿用上游项目；本仓库把原来的 Windows 桌面 UI 替换成了一套路径路由的多 artifact 网页工作台，前面挂着一个 Node.js API 反向代理。
+本机足球追踪工作台由 React/Vite 前端和 FastAPI 后端组成。运行 `pnpm start` 即可同时启动两者。
 
 > 上游：[`github.com/ferryhe/football_tracking`](https://github.com/ferryhe/football_tracking) — 配置、检测权重、输出格式等原始文档见 [`python_backend/README.md`](./python_backend/README.md)。
 
 ### 架构
 
 ```
-浏览器
-  │
-  ▼  HTTPS（$REPLIT_DOMAINS）
-[ Replit 共享代理（80 端口） ]
-  │
-  ├─ /        → artifacts/web         （React + Vite + shadcn/ui 前端）
-  └─ /api/*   → artifacts/api-server  （Node.js Express 反向代理）
-                  │
-                  ▼  路径重写 ^/ → /api/v1/
-                python_backend          （FastAPI 追踪服务，8000 端口）
+浏览器 → artifacts/web（Vite）
+         └─ /api/* → /api/v1/* → python_backend（FastAPI）
 ```
 
-- **Node API server** 把 `/api/*` 转发到 FastAPI；通过 `fixRequestBody` 让 JSON 请求体能完整穿过 `express.json()`。
-- **Python 后端** 是独立 Python 项目，**不在** pnpm workspace 里；追踪主流程保持与上游兼容，本地 FastAPI 额外提供指标、审核报告、渲染和集锦相关的工作台接口。
-- 所有访问都走 Replit 共享代理，**别直接打服务端口**。
+- 启动器会选择可用端口并打印浏览器地址。Vite 将 `/api/healthz` 转发到 `/api/v1/health`。
+- 本地启动时，Vite 直接代理到 FastAPI。可选的 Express 代理位于 `artifacts/api-server`，通过 `PYTHON_API_URL` 指定后端地址。
+- 根目录的 `pyproject.toml` 和 `uv.lock` 管理 Python 依赖。后端提供追踪、指标、审核报告、渲染和集锦功能。
 
 ### 目录结构
 
@@ -226,8 +196,7 @@ Windows x64 使用 CUDA 13.0，Linux x64 使用 CPU。用 Ruff 检查和格式�
 │   └── weights/             检测器权重（.pt）
 ├── lib/                     共享 TS 库（workspace）
 ├── scripts/                 Workspace 工具脚本
-├── pnpm-workspace.yaml
-└── replit.md                给 Replit Agent 的项目说明
+└── pnpm-workspace.yaml
 ```
 
 ### 前端页面（artifacts/web）
@@ -256,7 +225,7 @@ Windows x64 使用 CUDA 13.0，Linux x64 使用 CPU。用 Ruff 检查和格式�
 
 ### 仓库唯一正式命令
 
-以下命令都从仓库根目录运行。入口会自行选择根 `.venv`、设置后端导入路径并固定工作目录，不要再手工设置 `PYTHONPATH`。
+首次使用时，在仓库根目录执行 `pnpm install --frozen-lockfile`。以下命令都从仓库根目录运行。入口会自行选择根 `.venv`、设置后端导入路径并固定工作目录，不要再手工设置 `PYTHONPATH`。
 
 ```powershell
 pnpm start
@@ -266,15 +235,6 @@ pnpm validate:full-video -- --run-dir python_backend/outputs/runs/<视频>/<run-
 ```
 
 托管界面的环境检查、状态查看和停止分别使用 `pnpm check`、`pnpm status`、`pnpm stop`。`pnpm start` 打印的浏览器地址是本地操作唯一需要打开的地址。底层 Python 与 workspace 命令仅供内部实现，不是第二套操作入口。恢复、故障处理和交付清单见[中文操作指南](./python_backend/docs/operation-guide.zh.md)。
-
-### Replit 工作流（自动管理）
-
-| 工作流                                     | 命令                                                                                |
-| ------------------------------------------ | ----------------------------------------------------------------------------------- |
-| `Python FastAPI Backend`                   | `cd python_backend && UV_PROJECT_ENVIRONMENT=.venv uv run --project .. --locked --python 3.14 python -m uvicorn football_tracking.api.app:app --host 0.0.0.0 --port 8000 --reload` |
-| `artifacts/api-server: API Server`         | `pnpm --filter @workspace/api-server run dev`                                       |
-| `artifacts/web: web`                       | `pnpm --filter @workspace/web run dev`                                              |
-| `artifacts/mockup-sandbox: Component Preview` | `pnpm --filter @workspace/mockup-sandbox run dev`                                |
 
 ### 验证命令
 
@@ -288,13 +248,12 @@ pnpm test
 
 | 名称                       | 必需 | 用途                                                                |
 | -------------------------- | ---- | ------------------------------------------------------------------- |
-| `SESSION_SECRET`           | 是   | Express session 密钥                                                |
 | `PYTHON_API_URL`           | 否   | Python 后端地址，默认 `http://localhost:8000`                       |
 | `PROVIDER_OPENAI_API_KEY`  | 否   | OpenAI key；不设则使用本地启发式建议                                |
 | `PROVIDER_OPENAI_BASE_URL` | 否   | 自定义 OpenAI 兼容 base URL                                         |
 | `PROVIDER_OPENAI_CHAT_MODEL` | 否 | 自定义对话模型名                                                    |
 
-这些都通过 Replit Secrets 配置，**不要**写到 `.env` 里。
+在启动终端中设置所需的环境变量。不要将凭据提交到 Git。
 
 ### 上手流程
 
@@ -307,7 +266,6 @@ pnpm test
 ### 与上游的差异
 
 - 上游 `python_backend/frontend/` 的旧 UI 已被 `artifacts/web/` 取代；归档副本已移除，以保持仓库目录精简。
-- 在 FastAPI 前面加了一个 Node.js Express **反向代理**，匹配 Replit 的路径路由模型，也方便本地调用。
 - 前端主导航整合为「比赛制作」与「成品历史」，并保留暗黑/明亮主题、中英切换和移动端响应式导航。
 - 「跑基线」UI 增加了 `start_frame` / `max_frames` 帧范围（后端早已支持，只是 UI 没暴露）。
 - 后端新增审核产物（`ball_audit.json`、`ai_review_triggers.json`、`camera_motion_audit.json`、`event_candidates.json`，以及可用时的 `player_tracks.json` 等球员产物），并支持跟随镜头成品和集锦短片两类子渲染任务。
