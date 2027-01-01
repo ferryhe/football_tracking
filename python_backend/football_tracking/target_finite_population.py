@@ -14,6 +14,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Iterator, Mapping, Sequence
 
+from football_tracking.detector_development_common import windows_file_id
+
 TARGET_QUALIFICATION_SCOPE = "target_finite_population"
 TARGET_AUDIT_SCHEMA_VERSION = "1.0"
 TARGET_AUDIT_PLAN_TYPE = "target_finite_population_audit_plan"
@@ -2015,7 +2017,7 @@ def _windows_handle_information(handle: int) -> tuple[int, tuple[int, int]]:
     file_index = (information.nFileIndexHigh << 32) | information.nFileIndexLow
     return (
         int(information.dwFileAttributes),
-        (int(information.dwVolumeSerialNumber), int(file_index)),
+        windows_file_id(handle, int(information.dwVolumeSerialNumber), int(file_index)),
     )
 
 

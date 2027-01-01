@@ -11,11 +11,11 @@ from football_tracking.ai_candidate_lifecycle import build_ai_candidate_lifecycl
 from football_tracking.ai_candidate_registry import load_candidate_registry
 from football_tracking.camera_motion_audit import write_camera_motion_audit_report
 from football_tracking.final_artifact_manifest import build_final_artifact_manifest
+from football_tracking.follow_cam_candidate_comparison import write_follow_cam_candidate_comparison
 from football_tracking.follow_cam_candidate_executor import (
     execute_follow_cam_candidate,
     follow_cam_candidate_output_dir,
 )
-from football_tracking.follow_cam_candidate_comparison import write_follow_cam_candidate_comparison
 
 
 class FollowCamCandidateExecutorTests(unittest.TestCase):

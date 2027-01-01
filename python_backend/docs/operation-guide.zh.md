@@ -4,7 +4,7 @@
 
 ## 1. 开始前准备
 
-- 根目录 `.venv` 已创建，并安装 `python_backend/requirements.txt`
+- 在根目录执行 `uv sync --locked`，创建 Python 3.14 的 `.venv` 并安装锁定依赖
 - Node.js、pnpm 和根目录 `node_modules` 可用
 - 原视频位于 `python_backend/data/`
 - 配置位于 `python_backend/config/`

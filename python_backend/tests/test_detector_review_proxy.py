@@ -725,7 +725,7 @@ class DetectorReviewProxyTest(unittest.TestCase):
             control,
             "review proxy worker heartbeat",
         )
-        pointer_types = set(ctypes._pointer_type_cache)
+        pointer_types = set(ctypes._Pointer.__subclasses__())
 
         for _ in range(100):
             self.assertEqual(
@@ -737,7 +737,7 @@ class DetectorReviewProxyTest(unittest.TestCase):
                 ),
             )
 
-        self.assertEqual(pointer_types, set(ctypes._pointer_type_cache))
+        self.assertEqual(pointer_types, set(ctypes._Pointer.__subclasses__()))
 
     def test_worker_control_read_allows_concurrent_staging_output_creation(self) -> None:
         staging = self.repo_root / "staging"

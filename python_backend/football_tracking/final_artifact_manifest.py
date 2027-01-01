@@ -5,7 +5,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from football_tracking.ai_candidate_registry import load_candidate_registry
 from football_tracking.ai_candidate_comparison import (
     ARTIFACT_ROLES,
     CANDIDATE_STATUSES,
@@ -13,6 +12,7 @@ from football_tracking.ai_candidate_comparison import (
     comparison_payload_status,
     safe_json_file_name,
 )
+from football_tracking.ai_candidate_registry import load_candidate_registry
 
 FINAL_ARTIFACT_MANIFEST_NAME = "final_ai_improvement_artifact_manifest.json"
 STATUS_RANK = {"pass": 0, "warn": 1, "unavailable": 2, "fail": 3}

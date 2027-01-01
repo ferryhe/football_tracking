@@ -1028,6 +1028,7 @@ class ProbeContractTests(unittest.TestCase):
         completed = subprocess.run(
             ["git", *arguments],
             cwd=root,
+            env=os.environ.copy(),
             check=True,
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
@@ -1041,6 +1042,7 @@ class ProbeContractTests(unittest.TestCase):
         completed = subprocess.run(
             ["git", *arguments],
             cwd=root,
+            env=os.environ.copy(),
             check=True,
             input=input_bytes,
             stdin=subprocess.DEVNULL if input_bytes is None else None,

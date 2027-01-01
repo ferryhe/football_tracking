@@ -2078,12 +2078,12 @@ class ApiServiceSmokeTests(unittest.TestCase):
 
         artifact = self.write_text("outputs/ready-identity/artifact.json", "{}\n")
         self.service._windows_ready_broadcast_path_identity_token(artifact)
-        pointer_types = set(ctypes._pointer_type_cache)
+        pointer_types = set(ctypes._Pointer.__subclasses__())
 
         for _ in range(100):
             self.service._windows_ready_broadcast_path_identity_token(artifact)
 
-        self.assertEqual(pointer_types, set(ctypes._pointer_type_cache))
+        self.assertEqual(pointer_types, set(ctypes._Pointer.__subclasses__()))
 
     def test_list_runs_collects_metrics_artifacts_and_stats(self) -> None:
         output_dir = self.create_output_bundle("kept_baseline")

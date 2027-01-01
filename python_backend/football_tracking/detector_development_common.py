@@ -124,6 +124,17 @@ def _windows_file_api() -> tuple[Any, ...]:
     )
 
 
+def windows_file_id(handle: int, volume: int, index: int) -> tuple[int, int]:
+    """Match os.stat's 64-bit volume and 128-bit file ID on Windows 3.13+."""
+    ctypes, *_, get_information_ex, _close = _windows_file_api()
+    # FILE_ID_INFO consists of a ULONGLONG followed by FILE_ID_128.
+    info = (ctypes.c_uint64 * 3)()
+    if get_information_ex(handle, 18, ctypes.byref(info), ctypes.sizeof(info)):  # FileIdInfo
+        return info[0], info[1] | (info[2] << 64)
+    # Filesystems without FileIdInfo also use the older identity in os.stat.
+    return volume, index
+
+
 def utc_now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
@@ -301,11 +312,7 @@ def _windows_file_change_time(
         file_size = (int(handle_identity.file_size_high) << 32) | int(handle_identity.file_size_low)
         if (
             handle_identity.file_attributes & (0x00000400 | 0x00000010)
-            or (
-                int(handle_identity.volume_serial_number),
-                file_index,
-            )
-            != expected[:2]
+            or windows_file_id(handle, int(handle_identity.volume_serial_number), file_index) != expected[:2]
             or file_size != expected[2]
         ):
             raise DetectorDevelopmentError("source_changed", f"{label} changed during identity validation")
@@ -375,11 +382,7 @@ def _windows_directory_change_time(
             if (
                 handle_identity.file_attributes & 0x00000400
                 or not handle_identity.file_attributes & 0x00000010
-                or (
-                    int(handle_identity.volume_serial_number),
-                    file_index,
-                )
-                != expected[:2]
+                or windows_file_id(handle, int(handle_identity.volume_serial_number), file_index) != expected[:2]
             ):
                 raise DetectorDevelopmentError(
                     "source_changed",
@@ -470,11 +473,7 @@ def _open_verified_regular_file(
         file_size = (int(handle_identity.file_size_high) << 32) | int(handle_identity.file_size_low)
         if (
             handle_identity.file_attributes & (0x00000400 | 0x00000010)
-            or (
-                int(handle_identity.volume_serial_number),
-                file_index,
-            )
-            != expected[:2]
+            or windows_file_id(handle, int(handle_identity.volume_serial_number), file_index) != expected[:2]
             or file_size != expected[2]
             or int(basic.change_time) != expected[5]
         ):
@@ -502,7 +501,8 @@ def stat_token(metadata: os.stat_result) -> tuple[int, int, int, int, int]:
         int(metadata.st_ino),
         int(metadata.st_size),
         int(metadata.st_mtime_ns),
-        int(metadata.st_ctime_ns),
+        # On Windows stat and fstat disagree on ctime. NTFS ChangeTime is checked separately.
+        int(metadata.st_birthtime_ns if os.name == "nt" else metadata.st_ctime_ns),
     )
 
 
@@ -560,7 +560,7 @@ def _open_windows_ancestor_guards(
                     f"{label} ancestor is unavailable",
                 ) from ctypes.WinError(error)
             file_index = (int(information.file_index_high) << 32) | int(information.file_index_low)
-            observed = (int(information.volume_serial_number), file_index)
+            observed = windows_file_id(handle, int(information.volume_serial_number), file_index)
             try:
                 current = path.lstat()
             except OSError as exc:

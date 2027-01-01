@@ -41,6 +41,7 @@ from football_tracking.detector_development_common import (
     secure_mkdirs,
     stat_token,
     utc_now_iso,
+    windows_file_id,
 )
 from football_tracking.media_integrity import inspect_frame, inspect_image
 
@@ -4398,7 +4399,8 @@ def _delete_windows_file_by_handle(path: Path, expected_identity: tuple[int, int
         information = ByHandleFileInformation()
         if not get_information(raw_handle, ctypes.byref(information)):
             return False
-        identity = (
+        identity = windows_file_id(
+            raw_handle,
             int(information.volume_serial_number),
             (int(information.file_index_high) << 32) | int(information.file_index_low),
         )
@@ -4472,7 +4474,8 @@ def _delete_windows_directory_by_handle(path: Path, expected_identity: tuple[int
         information = ByHandleFileInformation()
         if not get_information(raw_handle, ctypes.byref(information)):
             return False
-        identity = (
+        identity = windows_file_id(
+            raw_handle,
             int(information.volume_serial_number),
             (int(information.file_index_high) << 32) | int(information.file_index_low),
         )
@@ -4731,7 +4734,8 @@ def _windows_rename_directory_by_handle(
         if not get_information(raw_handle, ctypes.byref(information)):
             error = ctypes.get_last_error()
             raise OSError(error, ctypes.FormatError(error), str(source))
-        identity = (
+        identity = windows_file_id(
+            raw_handle,
             int(information.volume_serial_number),
             (int(information.file_index_high) << 32) | int(information.file_index_low),
         )
@@ -4958,7 +4962,8 @@ def _remove_windows_quarantined_tree(
         information = ByHandleFileInformation()
         if not get_information(wintypes.HANDLE(handle), ctypes.byref(information)):
             return False
-        observed = (
+        observed = windows_file_id(
+            handle,
             int(information.volume_serial_number),
             (int(information.file_index_high) << 32) | int(information.file_index_low),
         )

@@ -13,7 +13,6 @@ from football_tracking.final_artifact_manifest import (
     write_final_artifact_manifest,
 )
 
-
 FIXED_NOW = "2026-06-23T00:00:00+00:00"
 
 

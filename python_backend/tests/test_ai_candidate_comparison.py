@@ -14,7 +14,6 @@ from football_tracking.ai_candidate_comparison import (
     write_candidate_comparison_report,
 )
 
-
 FIXED_NOW = "2026-06-23T00:00:00+00:00"
 
 

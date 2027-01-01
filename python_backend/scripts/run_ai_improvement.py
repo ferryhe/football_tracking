@@ -25,7 +25,11 @@ def main(argv: list[str] | None = None) -> int:
 
     if not args.output_dir.exists() or not args.output_dir.is_dir():
         parser.error(f"output_dir does not exist or is not a directory: {args.output_dir}")
-    from football_tracking.ai_improvement import MAX_CONTEXT_ITEMS, compact_ai_improvement_summary, write_ai_improvement_report
+    from football_tracking.ai_improvement import (
+        MAX_CONTEXT_ITEMS,
+        compact_ai_improvement_summary,
+        write_ai_improvement_report,
+    )
     from football_tracking.metrics import build_metrics_report
 
     if args.max_items < 1:

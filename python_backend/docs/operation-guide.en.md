@@ -2,6 +2,8 @@
 
 This is the operator guide for the repository. Run every command from the **repository root**; do not enter `python_backend/` or set `PYTHONPATH` manually.
 
+Run `uv sync --locked` from the root to prepare the Python 3.14 `.venv` before starting the workspace.
+
 ## Official commands
 
 ```bash

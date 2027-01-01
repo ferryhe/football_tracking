@@ -6,7 +6,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-
 SCHEMA_VERSION = "1.0"
 PRIORITIES = ("none", "low", "medium", "high")
 EVENT_PRIORITIES = {
