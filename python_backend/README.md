@@ -35,7 +35,7 @@ This repository tracks a single in-play football from high-resolution fisheye-st
 ### Environment
 
 - Windows 10 / 11
-- Python 3.10 or 3.11
+- Python 3.14 for development, 3.13 minimum
 - NVIDIA GPU recommended
 - CUDA and cuDNN installed correctly
 - Node.js and `pnpm` available in PATH
@@ -65,11 +65,9 @@ If the weight file is missing, the baseline run will fail before detection start
 Run these commands from the repository root. The pnpm entrypoint is the only supported operator interface; it owns the virtual-environment selection, backend import path, and working directory.
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\activate
-python -m pip install --upgrade pip
-pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu124
-pip install -r python_backend/requirements.txt
+uv sync --locked
+uv run --no-sync ruff check python_backend
+uv run --no-sync python python_backend/scripts/project.py test --python-only
 pnpm install --frozen-lockfile
 pnpm check
 pnpm start
@@ -484,7 +482,7 @@ Type-check scope note / 类型检查范围说明：`pyright` 当前先覆盖 `py
 ### 环境要求
 
 - Windows 10 / 11
-- Python 3.10 或 3.11
+- Python 3.14 开发，最低兼容 3.13
 - 建议使用 NVIDIA GPU
 - 正确安装 CUDA 和 cuDNN
 - PATH 中可用 `pnpm`
@@ -514,11 +512,9 @@ Type-check scope note / 类型检查范围说明：`pyright` 当前先覆盖 `py
 以下命令全部从仓库根目录执行。pnpm 入口是唯一正式操作入口，会统一选择虚拟环境、设置后端导入路径并固定工作目录。
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\activate
-python -m pip install --upgrade pip
-pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu124
-pip install -r python_backend/requirements.txt
+uv sync --locked
+uv run --no-sync ruff check python_backend
+uv run --no-sync python python_backend/scripts/project.py test --python-only
 pnpm install --frozen-lockfile
 pnpm check
 pnpm start

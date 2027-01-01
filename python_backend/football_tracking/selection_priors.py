@@ -11,7 +11,6 @@ from football_tracking.geometry import DEFAULT_PITCH_LENGTH_METERS, DEFAULT_PITC
 from football_tracking.physics import euclidean_distance
 from football_tracking.types import Candidate, TrackerContext
 
-
 Point = tuple[float, float]
 
 

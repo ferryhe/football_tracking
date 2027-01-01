@@ -5521,7 +5521,7 @@ class ApiService:
             int(metadata.st_ino),
             int(metadata.st_size),
             int(metadata.st_mtime_ns),
-            int(metadata.st_ctime_ns),
+            int(metadata.st_birthtime_ns if os.name == "nt" else metadata.st_ctime_ns),
         )
 
     def get_cleanup_report(self, run_id: str) -> dict[str, Any]:

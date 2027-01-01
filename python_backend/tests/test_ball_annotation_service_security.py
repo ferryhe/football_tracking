@@ -280,13 +280,13 @@ class CoordinationLockSecurityTests(unittest.TestCase):
 
         with _CoordinationLock(self.root):
             pass
-        pointer_types = set(ctypes._pointer_type_cache)
+        pointer_types = set(ctypes._Pointer.__subclasses__())
 
         for _ in range(100):
             with _CoordinationLock(self.root):
                 pass
 
-        self.assertEqual(pointer_types, set(ctypes._pointer_type_cache))
+        self.assertEqual(pointer_types, set(ctypes._Pointer.__subclasses__()))
 
     def test_unlock_error_still_clears_thread_state_and_releases_thread_lock(self) -> None:
         lock = _CoordinationLock(self.root)

@@ -1253,7 +1253,7 @@ def _stat_token(value: os.stat_result) -> tuple[int, int, int, int, int]:
         int(value.st_ino),
         int(value.st_size),
         int(value.st_mtime_ns),
-        int(getattr(value, "st_ctime_ns", 0)),
+        int(getattr(value, "st_birthtime_ns" if os.name == "nt" else "st_ctime_ns", 0)),
     )
 
 

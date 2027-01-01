@@ -7,7 +7,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-
 SCHEMA_VERSION = "1.0"
 SHORT_TRACKLET_MAX_LENGTH = 2
 LOW_CONFIDENCE_THRESHOLD = 0.45

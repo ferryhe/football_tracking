@@ -8,7 +8,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-
 SCHEMA_VERSION = "1.0"
 INPUT_FILE_NAME = "player_detections.jsonl"
 JSON_ARTIFACT_NAME = "player_tracks.json"

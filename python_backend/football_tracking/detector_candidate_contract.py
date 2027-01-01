@@ -557,7 +557,8 @@ def _sha256_file_snapshot(path: Path) -> tuple[str, str]:
 
 
 def _stat_signature(value: os.stat_result) -> tuple[int, int, int, int, int]:
-    return (value.st_dev, value.st_ino, value.st_size, value.st_mtime_ns, value.st_ctime_ns)
+    stamp = value.st_birthtime_ns if os.name == "nt" else value.st_ctime_ns
+    return (value.st_dev, value.st_ino, value.st_size, value.st_mtime_ns, stamp)
 
 
 def _stat_token(value: os.stat_result) -> str:

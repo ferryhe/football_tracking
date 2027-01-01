@@ -10,6 +10,12 @@ A responsive React/Vite workspace UI for the **football video tracking** pipelin
 
 ## English
 
+Use Python 3.14 locally. CI tests the Python backend on 3.13 and 3.14.
+Run `uv sync --locked` from the repository root. The lock selects CUDA 13.0
+on Windows x64 and CPU wheels on Linux x64. Run `uv run ruff check python_backend`
+and `uv run python python_backend/scripts/project.py test --python-only`.
+Use `uv run ruff format` on edited Python files.
+
 ### Architecture
 
 ```
@@ -89,9 +95,11 @@ Use `pnpm check`, `pnpm status`, and `pnpm stop` for the managed local UI lifecy
 
 ### Workflows (managed automatically on Replit)
 
+The Replit base module supplies uv. The backend uses Python 3.14 in the repository root `.venv` and keeps `python_backend` as its working directory.
+
 | Workflow                                       | Command                                                                          |
 | ---------------------------------------------- | -------------------------------------------------------------------------------- |
-| `Python FastAPI Backend`                       | `python -m uvicorn football_tracking.api.app:app --host 0.0.0.0 --port 8000 --reload` |
+| `Python FastAPI Backend`                       | `cd python_backend && UV_PROJECT_ENVIRONMENT=.venv uv run --project .. --locked --python 3.14 python -m uvicorn football_tracking.api.app:app --host 0.0.0.0 --port 8000 --reload` |
 | `artifacts/api-server: API Server`             | `pnpm --filter @workspace/api-server run dev`                                    |
 | `artifacts/web: web`                           | `pnpm --filter @workspace/web run dev`                                           |
 | `artifacts/mockup-sandbox: Component Preview`  | `pnpm --filter @workspace/mockup-sandbox run dev`                                |
@@ -175,6 +183,9 @@ python python_backend/scripts/render_hybrid_camera_path.py `
 ---
 
 ## 中文
+
+本地开发使用 Python 3.14，最低支持 3.13。仓库根目录执行 `uv sync --locked`。
+Windows x64 使用 CUDA 13.0，Linux x64 使用 CPU。用 Ruff 检查和格式化改动的 Python 文件。
 
 一个跑在 Replit 上的足球视频追踪 Workspace UI。Python 追踪流水线沿用上游项目；本仓库把原来的 Windows 桌面 UI 替换成了一套路径路由的多 artifact 网页工作台，前面挂着一个 Node.js API 反向代理。
 
@@ -260,7 +271,7 @@ pnpm validate:full-video -- --run-dir python_backend/outputs/runs/<视频>/<run-
 
 | 工作流                                     | 命令                                                                                |
 | ------------------------------------------ | ----------------------------------------------------------------------------------- |
-| `Python FastAPI Backend`                   | `python -m uvicorn football_tracking.api.app:app --host 0.0.0.0 --port 8000 --reload` |
+| `Python FastAPI Backend`                   | `cd python_backend && UV_PROJECT_ENVIRONMENT=.venv uv run --project .. --locked --python 3.14 python -m uvicorn football_tracking.api.app:app --host 0.0.0.0 --port 8000 --reload` |
 | `artifacts/api-server: API Server`         | `pnpm --filter @workspace/api-server run dev`                                       |
 | `artifacts/web: web`                       | `pnpm --filter @workspace/web run dev`                                              |
 | `artifacts/mockup-sandbox: Component Preview` | `pnpm --filter @workspace/mockup-sandbox run dev`                                |

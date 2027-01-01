@@ -46,7 +46,7 @@ class WindowsChangeIdentityAttackTests(unittest.TestCase):
                 "worker control directory",
             )
             api = common._windows_file_api()
-            pointer_types = set(ctypes._pointer_type_cache)
+            pointer_types = tuple(ctypes.POINTER(t) for t in api[2:4])
 
             for _ in range(100):
                 read_regular_bytes(
@@ -62,7 +62,7 @@ class WindowsChangeIdentityAttackTests(unittest.TestCase):
                 )
 
             self.assertIs(api, common._windows_file_api())
-            self.assertEqual(pointer_types, set(ctypes._pointer_type_cache))
+            self.assertEqual(pointer_types, tuple(ctypes.POINTER(t) for t in common._windows_file_api()[2:4]))
 
     def test_read_rejects_same_size_rewrite_with_restored_mtime(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

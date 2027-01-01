@@ -5,7 +5,11 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from football_tracking.high_recall_reconcile import reconcile_high_recall_outputs, reconcile_high_recall_window, write_track_csv
+from football_tracking.high_recall_reconcile import (
+    reconcile_high_recall_outputs,
+    reconcile_high_recall_window,
+    write_track_csv,
+)
 
 
 def _row(frame: int, x: float | None, y: float | None, status: str, confidence: float = 0.9) -> dict[str, str]:
